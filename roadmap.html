@@ -1,0 +1,1618 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#080B12" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080B12'/%3E%3Cpath d='M10 8H50L56 14V54L50 56H14L8 50V14Z' fill='none' stroke='%2300F0FF' stroke-width='3'/%3E%3Ctext x='32' y='41' fill='%23FCEE0A' font-family='sans-serif' font-weight='900' font-size='24' text-anchor='middle'%3ECN%3C/text%3E%3C/svg%3E"
+    />
+    <title>CyberNight 开发路书</title>
+    <style>
+      :root {
+        --bg: #080b12;
+        --card: #101624;
+        --card-alt: #131b2c;
+        --border: rgba(148, 163, 184, 0.16);
+        --border-cyan: rgba(0, 240, 255, 0.28);
+        --border-yellow: rgba(252, 238, 10, 0.42);
+        --yellow: #fcee0a;
+        --cyan: #00f0ff;
+        --red: #ff2a6d;
+        --green: #22f59d;
+        --gray-pin: #6b778d;
+        --text: #f1f5f9;
+        --text-soft: #cbd5e1;
+        --muted: #94a3b8;
+        --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+        --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco,
+          Consolas, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background:
+          radial-gradient(circle at 14% 6%, rgba(0, 240, 255, 0.08), transparent 36%),
+          radial-gradient(circle at 88% 12%, rgba(252, 238, 10, 0.06), transparent 34%),
+          var(--bg);
+        color: var(--text);
+        line-height: 1.72;
+        overflow-x: clip;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .top-nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(8, 11, 18, 0.92);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border-cyan);
+      }
+
+      .top-nav-inner {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .nav-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 900;
+        font-size: 14px;
+        letter-spacing: 0.8px;
+        color: var(--yellow);
+        flex-shrink: 0;
+      }
+
+      .nav-brand-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        background: var(--yellow);
+        box-shadow: 0 0 10px rgba(252, 238, 10, 0.6);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding: 2px 0;
+      }
+
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-link {
+        flex-shrink: 0;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+        border: 1px solid transparent;
+        white-space: nowrap;
+      }
+
+      .nav-link:hover {
+        color: var(--cyan);
+        background: rgba(0, 240, 255, 0.08);
+        border-color: rgba(0, 240, 255, 0.28);
+      }
+
+      .nav-demo-btn {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        border-radius: 6px;
+        background: var(--yellow);
+        color: #080b12;
+        font-size: 12.5px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .container {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+
+      .hero {
+        position: relative;
+        background: linear-gradient(150deg, #101728 0%, #0b101d 68%, #131122 100%);
+        border: 1px solid var(--border-cyan);
+        border-radius: 16px;
+        padding: 28px 24px;
+        margin-bottom: 32px;
+        overflow: hidden;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--yellow) 0%, var(--cyan) 60%, var(--red) 100%);
+      }
+
+      .hero-kicker {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--cyan);
+        margin-bottom: 10px;
+      }
+
+      .hero h1 {
+        margin: 0 0 12px;
+        font-size: clamp(24px, 4.6vw, 34px);
+        line-height: 1.25;
+        font-weight: 900;
+        color: #ffffff;
+      }
+
+      .hero h1 span {
+        color: var(--yellow);
+      }
+
+      .hero-summary {
+        margin: 0 0 22px;
+        font-size: 15px;
+        color: var(--text-soft);
+        max-width: 760px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: 8px;
+        background: var(--yellow);
+        color: #080b12;
+        font-size: 14px;
+        font-weight: 800;
+        border: none;
+        cursor: pointer;
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        background: rgba(0, 240, 255, 0.08);
+        color: var(--cyan);
+        font-size: 13.5px;
+        font-weight: 700;
+        border: 1px solid rgba(0, 240, 255, 0.35);
+      }
+
+      .hero-meta {
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 24px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      .hero-meta strong {
+        color: var(--text);
+        font-weight: 700;
+      }
+
+      section.doc-section {
+        margin-bottom: 40px;
+        scroll-margin-top: 72px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .section-num {
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        font-weight: 800;
+        color: var(--yellow);
+        background: rgba(252, 238, 10, 0.12);
+        border: 1px solid rgba(252, 238, 10, 0.34);
+        padding: 2px 8px;
+        border-radius: 5px;
+        flex-shrink: 0;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1.3;
+      }
+
+      .lead-box {
+        background: var(--card);
+        border: 1px solid var(--border-cyan);
+        border-left: 3.5px solid var(--cyan);
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        font-size: 14.8px;
+        color: var(--text);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        min-width: 0;
+      }
+
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 15.5px;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      .card p {
+        margin: 0;
+        font-size: 13.8px;
+        color: var(--text-soft);
+      }
+
+      .timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .milestone-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .milestone-card.is-live {
+        border-color: rgba(34, 245, 157, 0.48);
+        background: linear-gradient(135deg, rgba(34, 245, 157, 0.06), var(--card) 55%);
+      }
+
+      .milestone-card.is-next {
+        border-color: rgba(252, 238, 10, 0.48);
+        background: linear-gradient(135deg, rgba(252, 238, 10, 0.06), var(--card) 55%);
+      }
+
+      .milestone-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+      }
+
+      .m-code {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 900;
+        padding: 3px 9px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      .milestone-card.is-live .m-code {
+        background: var(--green);
+        color: #06140e;
+      }
+
+      .milestone-card.is-next .m-code {
+        background: var(--yellow);
+        color: #080b12;
+      }
+
+      .m-status {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+
+      .m-status.live {
+        color: var(--green);
+        border-color: rgba(34, 245, 157, 0.45);
+        background: rgba(34, 245, 157, 0.1);
+      }
+
+      .m-status.next {
+        color: var(--yellow);
+        border-color: rgba(252, 238, 10, 0.45);
+        background: rgba(252, 238, 10, 0.1);
+      }
+
+      .m-status.planned {
+        color: var(--cyan);
+        border-color: rgba(0, 240, 255, 0.3);
+        background: rgba(0, 240, 255, 0.07);
+      }
+
+      .m-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      .m-desc {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-soft);
+      }
+
+      .m-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .m-tag {
+        font-size: 12px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 3px 9px;
+        border-radius: 6px;
+      }
+
+      .rules-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .rule-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+
+      .rule-card h3 {
+        margin: 0 0 12px;
+        font-size: 15.5px;
+        font-weight: 800;
+        color: var(--cyan);
+      }
+
+      .tab-flow {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .tab-pill {
+        background: #0b101c;
+        border: 1px solid rgba(0, 240, 255, 0.25);
+        border-radius: 10px;
+        padding: 12px 10px;
+        text-align: center;
+      }
+
+      .tab-pill-order {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--yellow);
+        font-weight: 800;
+        margin-bottom: 4px;
+      }
+
+      .tab-pill-name {
+        font-size: 15px;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      .tab-pill-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      .pin-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .pin-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 10px;
+      }
+
+      .pin-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 5px;
+      }
+
+      .pin-dot.gray {
+        background: var(--gray-pin);
+      }
+
+      .pin-dot.red {
+        background: var(--red);
+        box-shadow: 0 0 12px var(--red);
+      }
+
+      .pin-dot.green {
+        background: var(--green);
+        box-shadow: 0 0 12px var(--green);
+      }
+
+      .pin-dot.badge {
+        background: var(--yellow);
+        border-radius: 4px;
+        box-shadow: 0 0 12px var(--yellow);
+      }
+
+      .pin-item strong {
+        display: block;
+        font-size: 14px;
+        color: #ffffff;
+        margin-bottom: 2px;
+      }
+
+      .pin-item span {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .clean-list {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--text-soft);
+        font-size: 14px;
+      }
+
+      .clean-list li {
+        margin-bottom: 8px;
+      }
+
+      .clean-list li:last-child {
+        margin-bottom: 0;
+      }
+
+      .tier-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .tier-box {
+        background: #0b101c;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 13px;
+      }
+
+      .tier-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+      }
+
+      .tier-label {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 800;
+        color: var(--yellow);
+      }
+
+      .tier-cap {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--cyan);
+      }
+
+      .tier-name {
+        font-size: 14.5px;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 4px;
+      }
+
+      .tier-desc {
+        font-size: 12.8px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .dedup-example {
+        background: rgba(252, 238, 10, 0.06);
+        border: 1px solid rgba(252, 238, 10, 0.3);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 13.5px;
+        color: var(--text-soft);
+      }
+
+      .decision-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .decision-table th,
+      .decision-table td {
+        padding: 14px 16px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+      }
+
+      .decision-table th {
+        background: #0c1220;
+        color: var(--cyan);
+        font-size: 12.5px;
+        font-weight: 800;
+      }
+
+      .decision-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .decision-topic {
+        font-weight: 800;
+        color: #ffffff;
+        white-space: nowrap;
+      }
+
+      .decision-choice {
+        color: var(--yellow);
+        font-weight: 700;
+      }
+
+      .glossary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .glossary-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 16px;
+      }
+
+      .glossary-term {
+        font-size: 14.5px;
+        font-weight: 800;
+        color: var(--yellow);
+        margin-bottom: 4px;
+      }
+
+      .glossary-def {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--text-soft);
+      }
+
+      .checklist-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding: 12px 14px;
+        background: var(--card-alt);
+        border: 1px solid var(--border-cyan);
+        border-radius: 10px;
+      }
+
+      .progress-text {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .progress-text span {
+        color: var(--yellow);
+        font-family: var(--font-mono);
+      }
+
+      .toolbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn-mini {
+        padding: 6px 11px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        border: 1px solid rgba(0, 240, 255, 0.35);
+        background: rgba(0, 240, 255, 0.1);
+        color: var(--cyan);
+      }
+
+      .btn-mini.ghost {
+        border-color: var(--border);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+      }
+
+      .checklist-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .check-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 18px;
+      }
+
+      .check-card.done {
+        border-color: rgba(34, 245, 157, 0.45);
+        background: linear-gradient(135deg, rgba(34, 245, 157, 0.06), var(--card) 60%);
+      }
+
+      .check-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .check-toggle-btn {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        background: none;
+        border: none;
+        padding: 0;
+        text-align: left;
+        cursor: pointer;
+        color: var(--text);
+        flex: 1;
+        min-width: 0;
+      }
+
+      .check-box {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: 2px solid var(--cyan);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 2px;
+        color: #06140e;
+        background: transparent;
+      }
+
+      .check-card.done .check-box {
+        background: var(--green);
+        border-color: var(--green);
+      }
+
+      .check-title {
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1.4;
+        color: #ffffff;
+      }
+
+      .check-state {
+        flex-shrink: 0;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(252, 238, 10, 0.12);
+        color: var(--yellow);
+        border: 1px solid rgba(252, 238, 10, 0.3);
+      }
+
+      .check-card.done .check-state {
+        background: rgba(34, 245, 157, 0.12);
+        color: var(--green);
+        border-color: rgba(34, 245, 157, 0.4);
+      }
+
+      .check-prompt {
+        margin: 0 0 10px 32px;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .check-note-wrap {
+        margin-left: 32px;
+      }
+
+      .check-note {
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 11px;
+        border-radius: 8px;
+        background: #090d17;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.5;
+        resize: vertical;
+      }
+
+      .check-note:focus {
+        outline: none;
+        border-color: var(--cyan);
+      }
+
+      .footer-cta {
+        margin-top: 36px;
+        background: linear-gradient(145deg, #111829, #0c1220);
+        border: 1px solid var(--border-yellow);
+        border-radius: 16px;
+        padding: 24px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .footer-cta h2 {
+        margin: 0 0 4px;
+        font-size: 18px;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      .footer-cta p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%) translateY(16px);
+        background: #0f172a;
+        border: 1px solid var(--green);
+        color: var(--green);
+        padding: 9px 16px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        z-index: 90;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      @media (max-width: 720px) {
+        .top-nav-inner {
+          flex-wrap: wrap;
+          padding: 10px 14px;
+          gap: 8px;
+        }
+        .nav-brand {
+          font-size: 12.5px;
+          letter-spacing: 0.5px;
+        }
+        .nav-demo-btn {
+          font-size: 11.5px;
+          padding: 5px 10px;
+        }
+        .nav-links {
+          order: 3;
+          width: 100%;
+          padding-top: 4px;
+          border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .container {
+          padding: 18px 14px 56px;
+        }
+        .hero {
+          padding: 20px 16px;
+        }
+        .grid-2,
+        .pin-grid,
+        .tier-grid,
+        .glossary-grid {
+          grid-template-columns: 1fr;
+        }
+        .tab-flow {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .decision-table,
+        .decision-table thead,
+        .decision-table tbody,
+        .decision-table tr,
+        .decision-table td {
+          display: block;
+          width: 100%;
+        }
+        .decision-table thead {
+          display: none;
+        }
+        .decision-table {
+          background: transparent;
+          border: none;
+        }
+        .decision-table tr {
+          background: var(--card);
+          border: 1px solid var(--border);
+          border-radius: 12px;
+          margin-bottom: 12px;
+          padding: 14px 15px;
+        }
+        .decision-table td {
+          padding: 4px 0;
+          border: none;
+        }
+        .decision-table td::before {
+          content: attr(data-label);
+          display: block;
+          font-size: 11px;
+          font-weight: 800;
+          color: var(--cyan);
+          margin-bottom: 2px;
+          margin-top: 6px;
+        }
+        .decision-table td:first-child::before {
+          margin-top: 0;
+        }
+        .decision-topic {
+          white-space: normal;
+          font-size: 15.5px;
+        }
+        .check-prompt,
+        .check-note-wrap {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="top-nav-inner">
+        <a href="#top" class="nav-brand">
+          <span class="nav-brand-dot"></span>
+          <span>CYBER NIGHT 路书</span>
+        </a>
+
+        <nav class="nav-links" aria-label="章节导航">
+          <a class="nav-link" href="#sec-01">01 定位</a>
+          <a class="nav-link" href="#sec-02">02 路线图</a>
+          <a class="nav-link" href="#sec-03">03 规则</a>
+          <a class="nav-link" href="#sec-04">04 决策</a>
+          <a class="nav-link" href="#sec-05">05 名词</a>
+          <a class="nav-link" href="#sec-06">06 待确认项</a>
+        </nav>
+
+        <a class="nav-demo-btn" href="./">返回交互预览</a>
+      </div>
+    </header>
+
+    <main id="top" class="container">
+      <section class="hero">
+        <div class="hero-kicker">CYBERNIGHT ROADMAP (M1–M5)</div>
+        <h1><span>CyberNight</span> 开发路书</h1>
+        <p class="hero-summary">
+          当前已完成 <strong>M1 至 M3</strong> 网页原型开发。内置仙台 22 家与东京 22 家真实坐标店铺，配备本地实景照片、60m 围栏打卡、印章落下动画、已打卡地标直出明信片、每店 100 条以上评论与 5 行设置页。
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="./">返回 CyberNight 交互预览</a>
+          <a class="btn-secondary" href="#sec-06">查看待确认项</a>
+        </div>
+        <div class="hero-meta">
+          <div>当前阶段：<strong>M3 原型验收</strong></div>
+          <div>测试范围：<strong>仙台 22 店 / 东京 22 店</strong></div>
+          <div>下一阶段：<strong>M4 iOS 原生工程与 TestFlight</strong></div>
+        </div>
+      </section>
+
+      <!-- 01 -->
+      <section id="sec-01" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">01</span>
+          <h2 class="section-title">产品定位</h2>
+        </div>
+
+        <div class="lead-box">
+          CyberNight 是面向赴日用户的夜间店铺地图与个人护照应用，优先适配 iOS，后续兼容安卓。产品聚焦营业状态识别、外国人接待标注、到店实评与三级徽章收集。
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3>实时营业状态</h3>
+            <p>
+              按日本标准时间 (UTC+9) 计算跨午夜营业时段。未营业店铺在地图上显示为灰色圆点，营业中店铺点亮发光。
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>外国人接待标注</h3>
+            <p>
+              营业中店铺按接待政策区分灯号。绿灯表示接待外国游客，红灯表示仅接待本地熟客或不接待外国游客。
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>到店实评与导航</h3>
+            <p>
+              店铺卡顶部展示本地实景街景照，地址支持直接唤起 Google Maps 或 Apple 地图。用户在 60m 内打卡后才可发表评论和实拍图。
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>明信片与三级护照</h3>
+            <p>
+              每次打卡生成带时间戳邮戳的 3D 翻转明信片，支持导出 PNG 分享，同时在护照页点亮 8 大区域、47 都道府县与单店徽章。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section id="sec-02" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">02</span>
+          <h2 class="section-title">五阶段开发节点 (M1–M5)</h2>
+        </div>
+
+        <div class="timeline">
+          <article class="milestone-card is-live">
+            <div class="milestone-top">
+              <span class="m-code">M1</span>
+              <span class="m-status live">已完成</span>
+              <h3 class="m-title">外壳框架、启动动画与护照底座</h3>
+            </div>
+            <p class="m-desc">
+              完成桌面端 iPhone 17 拟真外框与手机端全屏适配、1.75 秒启动过场、壳外原型调试台、固定 4-Tab 结构、日本 8 大区域成就地图（含左上角冲绳插框）以及 8/47/N 三级徽章骨架。
+            </p>
+            <div class="m-tags">
+              <span class="m-tag">iPhone 17 外壳</span>
+              <span class="m-tag">启动过场</span>
+              <span class="m-tag">8 大区域与冲绳插框</span>
+              <span class="m-tag">三级徽章骨架</span>
+            </div>
+          </article>
+
+          <article class="milestone-card is-live">
+            <div class="milestone-top">
+              <span class="m-code">M2</span>
+              <span class="m-status live">已完成</span>
+              <h3 class="m-title">仙台与东京分散店库 (44 店)</h3>
+            </div>
+            <p class="m-desc">
+              建成覆盖仙台 22 店（榴冈、五桥、北四番丁、长町、大町、泉中央等）与东京 22 店（五反田、莺谷、池袋、锦糸町、蒲田、三轩茶屋、北千住等）的分散店库。统一区域视觉风格，每家店由店名派生独立图标与打卡标签，并配齐实景头图与每店 100 条以上评论数据。
+            </p>
+            <div class="m-tags">
+              <span class="m-tag">仙台 22 店</span>
+              <span class="m-tag">东京 22 店</span>
+              <span class="m-tag">区域统一徽章</span>
+              <span class="m-tag">每店 100+ 评论</span>
+            </div>
+          </article>
+
+          <article class="milestone-card is-live">
+            <div class="milestone-top">
+              <span class="m-code">M3</span>
+              <span class="m-status live">当前验收</span>
+              <h3 class="m-title">围栏打卡、邮戳明信片与规格定稿</h3>
+            </div>
+            <p class="m-desc">
+              接入真机实时 GPS 与 15m/120m 瞬移校验；实现 60m 地理围栏与超距直显状态；打卡进入无戳实景图，确认后触发邮戳盖章动画，支持 3D 翻转写心境与导出 PNG 分享；点击已打卡地标直接展示已盖戳明信片；输出 PROJECT_SPEC.md 与 GSI 地址导入脚本。
+            </p>
+            <div class="m-tags">
+              <span class="m-tag">60m 围栏</span>
+              <span class="m-tag">真机 GPS</span>
+              <span class="m-tag">盖戳动画与分享</span>
+              <span class="m-tag">地址地图导航</span>
+              <span class="m-tag">PROJECT_SPEC.md</span>
+            </div>
+          </article>
+
+          <article class="milestone-card is-next">
+            <div class="milestone-top">
+              <span class="m-code">M4</span>
+              <span class="m-status next">下一步</span>
+              <h3 class="m-title">Expo iOS 原生迁移与 TestFlight 测试</h3>
+            </div>
+            <p class="m-desc">
+              按 PROJECT_SPEC.md 迁移为 Expo iOS 原生工程，接入 Apple MapKit 暗黑地图、线性马达震动、原生相机与高精度定位。通过 Apple Developer TestFlight 内部组下发到 iPhone Air 与 iPhone 17，支持云端热更新。
+            </p>
+            <div class="m-tags">
+              <span class="m-tag">Expo iOS</span>
+              <span class="m-tag">Apple MapKit</span>
+              <span class="m-tag">TestFlight 双机</span>
+              <span class="m-tag">云端热更新</span>
+            </div>
+          </article>
+
+          <article class="milestone-card">
+            <div class="milestone-top">
+              <span class="m-code">M5</span>
+              <span class="m-status planned">规划中</span>
+              <h3 class="m-title">云端评论同步与批量店库导入</h3>
+            </div>
+            <p class="m-desc">
+              接入轻量云端数据库与对象存储，实现双机评论与实拍图实时同步；上线 JSON/CSV 批量清洗导入工具，将人工核实的店铺清单导入正式库。
+            </p>
+            <div class="m-tags">
+              <span class="m-tag">云端评论同步</span>
+              <span class="m-tag">图片存储</span>
+              <span class="m-tag">JSON/CSV 批量导入</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section id="sec-03" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">03</span>
+          <h2 class="section-title">核心规则</h2>
+        </div>
+
+        <div class="rules-stack">
+          <div class="rule-card">
+            <h3>底部导航顺序</h3>
+            <div class="tab-flow">
+              <div class="tab-pill">
+                <div class="tab-pill-order">TAB 01</div>
+                <div class="tab-pill-name">护照</div>
+                <div class="tab-pill-sub">成就地图与三级徽章</div>
+              </div>
+              <div class="tab-pill">
+                <div class="tab-pill-order">TAB 02</div>
+                <div class="tab-pill-name">地图</div>
+                <div class="tab-pill-sub">44 店雷达与店铺卡</div>
+              </div>
+              <div class="tab-pill">
+                <div class="tab-pill-order">TAB 03</div>
+                <div class="tab-pill-name">指南</div>
+                <div class="tab-pill-sub">城市榜单与资讯广告</div>
+              </div>
+              <div class="tab-pill">
+                <div class="tab-pill-order">TAB 04</div>
+                <div class="tab-pill-name">设置</div>
+                <div class="tab-pill-sub">账号/语言/主题/订阅/版本</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rule-card">
+            <h3>地图三态圆点 (UTC+9)</h3>
+            <div class="pin-grid">
+              <div class="pin-item">
+                <span class="pin-dot gray"></span>
+                <div>
+                  <strong>灰色不发光</strong>
+                  <span>当前时段未营业。</span>
+                </div>
+              </div>
+              <div class="pin-item">
+                <span class="pin-dot red"></span>
+                <div>
+                  <strong>红色发光</strong>
+                  <span>当前营业，不接待外国游客。</span>
+                </div>
+              </div>
+              <div class="pin-item">
+                <span class="pin-dot green"></span>
+                <div>
+                  <strong>绿色发光</strong>
+                  <span>当前营业，接待外国游客。</span>
+                </div>
+              </div>
+              <div class="pin-item">
+                <span class="pin-dot badge"></span>
+                <div>
+                  <strong>上方悬浮小徽章</strong>
+                  <span>已完成到店打卡的店铺标记。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rule-card">
+            <h3>围栏打卡、邮戳与评论权限</h3>
+            <ul class="clean-list">
+              <li>用户坐标与店铺距离小于 <strong>60m</strong> 时开放打卡；距离大于等于 60m 时，店铺卡直接显示超距状态。</li>
+              <li>店铺卡与榜单页仅用绿灯、红灯、灰灯表达状态，不显示外国人接待状态文字。</li>
+              <li>进入打卡页时展示未盖章的实景照片，背面用于记录真实心境；点击确认打卡后触发 <strong>邮戳盖章动画</strong>，之后点击已打卡地标直接呈现该明信片。</li>
+              <li>同一城市店铺共享区域外框与配色（仙台青金八边形、东京品红棱盾），内部图标与打卡标签由各自店名派生。</li>
+              <li>评论区在 60m 打卡后解锁发言和传图；默认使用账号昵称，勾选匿名发布后显示为 <code>匿名夜行客#XXXX</code>。</li>
+            </ul>
+          </div>
+
+          <div class="rule-card">
+            <h3>三级徽章去重</h3>
+            <div class="tier-grid">
+              <div class="tier-box">
+                <div class="tier-head">
+                  <span class="tier-label">L1 区域</span>
+                  <span class="tier-cap">8 枚</span>
+                </div>
+                <div class="tier-name">日本 8 大区域</div>
+                <div class="tier-desc">
+                  北海道、东北、关东、中部、关西、中国、四国、九州（含冲绳）。
+                </div>
+              </div>
+              <div class="tier-box">
+                <div class="tier-head">
+                  <span class="tier-label">L2 城市</span>
+                  <span class="tier-cap">47 枚</span>
+                </div>
+                <div class="tier-name">47 都道府县</div>
+                <div class="tier-desc">
+                  宫城县、东京都、大阪府、福冈县、冲绳县等 47 个行政区。
+                </div>
+              </div>
+              <div class="tier-box">
+                <div class="tier-head">
+                  <span class="tier-label">L3 店铺</span>
+                  <span class="tier-cap">每店 1 枚</span>
+                </div>
+                <div class="tier-name">具体打卡店铺</div>
+                <div class="tier-desc">
+                  每家店对应独立单店徽章，同店重复打卡不重复发放。
+                </div>
+              </div>
+            </div>
+            <div class="dedup-example">
+              示例：首次在仙台 A 店打卡获得 <strong>3 枚徽章</strong>（东北区域、宫城县、A 店）；随后在仙台 B 店打卡，系统按 <code>(tier, targetCode)</code> 去重，仅新增 <strong>1 枚</strong>（B 店）。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section id="sec-04" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">04</span>
+          <h2 class="section-title">架构与交付决策</h2>
+        </div>
+
+        <table class="decision-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">决策项</th>
+              <th style="width: 30%;">方案</th>
+              <th>依据</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="decision-topic" data-label="决策项">分阶段交付依据</td>
+              <td class="decision-choice" data-label="方案">先完成 M1–M3 网页原型，定稿后再写 M4 原生 iOS</td>
+              <td data-label="依据">
+                网页版无需反复签名安装，可通过壳外调试台与手机浏览器快速验证跨时段、跨城市与 60m 围栏边界。交互与视觉定型后再进 Expo 原生工程，减少返工。
+              </td>
+            </tr>
+            <tr>
+              <td class="decision-topic" data-label="决策项">店铺数据与界面精简</td>
+              <td class="decision-choice" data-label="方案">指南改版为榜单广告页，设置收拢为 5 行菜单</td>
+              <td data-label="依据">
+                指南页承接城市榜单与资讯广告位，点击条目直达店铺卡。调试工具留在壳外面板，App 内设置页仅保留账号、语言、主题、订阅、版本 5 项一级入口。
+              </td>
+            </tr>
+            <tr>
+              <td class="decision-topic" data-label="决策项">真机分发通道</td>
+              <td class="decision-choice" data-label="方案">M4 走 Apple TestFlight 内部测试组</td>
+              <td data-label="依据">
+                TestFlight 内部测试组免公开商店审核，可直接安装至 iPhone Air 与 iPhone 17，降低开发者账号风控风险。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 05 -->
+      <section id="sec-05" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">05</span>
+          <h2 class="section-title">名词定义</h2>
+        </div>
+
+        <div class="glossary-grid">
+          <div class="glossary-card">
+            <div class="glossary-term">CyberNight</div>
+            <p class="glossary-def">项目名称，面向赴日夜间探索的地图雷达与个人护照应用。</p>
+          </div>
+          <div class="glossary-card">
+            <div class="glossary-term">成就地图</div>
+            <p class="glossary-def">护照页上半屏的日本 8 大区域矢量地图，含左上角冲绳插框。</p>
+          </div>
+          <div class="glossary-card">
+            <div class="glossary-term">三态发光圆点</div>
+            <p class="glossary-def">按日本时间变色的地图点位：灰（未开门）、红（营业不接待外国客）、绿（营业接待外国客）。</p>
+          </div>
+          <div class="glossary-card">
+            <div class="glossary-term">悬浮小徽章</div>
+            <p class="glossary-def">完成打卡后浮现在对应地图圆点顶部的迷你徽章标记。</p>
+          </div>
+          <div class="glossary-card">
+            <div class="glossary-term">店铺卡</div>
+            <p class="glossary-def">点击圆点弹出的详情卡，包含实景照片、区域徽章、地址导航入口、距离、打卡按钮与评论列表。</p>
+          </div>
+          <div class="glossary-card">
+            <div class="glossary-term">打卡明信片</div>
+            <p class="glossary-def">打卡后生成的 3D 翻转卡片，正面为实拍图或卡面与邮戳，背面为个人备忘录，支持导出 PNG。</p>
+          </div>
+          <div class="glossary-card">
+            <div class="glossary-term">打卡邮戳</div>
+            <p class="glossary-def">仅显示在明信片上的印记，中心为店铺徽章，外圈为带时间戳的圆形邮戳环。</p>
+          </div>
+          <div class="glossary-card">
+            <div class="glossary-term">60m 地理围栏</div>
+            <p class="glossary-def">要求定位坐标距店铺小于 60 米方可打卡与解锁评论的校验门槛。</p>
+          </div>
+          <div class="glossary-card">
+            <div class="glossary-term">三级去重徽章</div>
+            <p class="glossary-def">按区域 (8)、都道府县 (47)、店铺 (N) 三层结构管理的纯净徽章库。</p>
+          </div>
+          <div class="glossary-card">
+            <div class="glossary-term">原型调试台</div>
+            <p class="glossary-def">壳外测试面板，用于切换真机 GPS、15m/120m 瞬移、模拟城市、日本时间与主题语言。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section id="sec-06" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">06</span>
+          <h2 class="section-title">待确认项</h2>
+        </div>
+
+        <div class="checklist-toolbar">
+          <div class="progress-text">
+            已确认：<span id="progressCount">0 / 4</span>（状态保存在本机浏览器）
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn-mini" id="copySummaryBtn">复制结论摘要</button>
+            <button type="button" class="btn-mini ghost" id="resetChecklistBtn">重置清单</button>
+          </div>
+        </div>
+
+        <div class="checklist-grid" id="checklistContainer"></div>
+      </section>
+
+      <footer class="footer-cta">
+        <div>
+          <h2>返回交互原型</h2>
+          <p>在手机端可开启真机 GPS，在桌面端可通过右侧调试台测试 15m/120m 围栏与三级去重。</p>
+        </div>
+        <a class="btn-primary" href="./">返回 CyberNight 交互预览</a>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = 'cybernight_roadmap_decisions_v4';
+
+        const DEFAULT_STATE = {
+          m4_d3: {
+            done: true,
+            note: '双机 TestFlight 名单已确认：meet***@outlook.com、huan***@gmail.com',
+          },
+        };
+
+        const ITEMS = [
+          {
+            id: 'm4_d1',
+            title: '1. M3 交互验收',
+            prompt:
+              '核验仙台与东京 44 店分布、本地实景头图、地址导航跳转、60m 围栏、邮戳盖章动画及三级去重结果。',
+            placeholder: '填写验收结论或微调意见...',
+          },
+          {
+            id: 'm4_d2',
+            title: '2. 首批真实店库清单',
+            prompt:
+              '确定仙台与东京首批实录店铺的整理字段（店名、经纬度、价格、营业时间、红绿灯标记），可通过 scripts/import-shops.mjs 批量导入。',
+            placeholder: '填写首批店库数量与整理分工...',
+          },
+          {
+            id: 'm4_d3',
+            title: '3. Apple Developer 与 TestFlight 双机名单',
+            prompt:
+              '已确认测试机 Apple ID 邮箱（meet***@outlook.com、huan***@gmail.com），待 M4 签名打包后发送内部测试邀请。',
+            placeholder: '填写账号与测试机补充说明...',
+          },
+          {
+            id: 'm4_d4',
+            title: '4. M5 云端与会员规划',
+            prompt:
+              '确认双机评论同步的后端选型（如 Supabase）以及指南广告位与 CyberNight PRO 的权益边界。',
+            placeholder: '填写后端与会员方案结论...',
+          },
+        ];
+
+        function loadState() {
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return Object.assign({}, DEFAULT_STATE);
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === 'object'
+              ? Object.assign({}, DEFAULT_STATE, parsed)
+              : Object.assign({}, DEFAULT_STATE);
+          } catch {
+            return Object.assign({}, DEFAULT_STATE);
+          }
+        }
+
+        function saveState(state) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch {
+            // ignore
+          }
+        }
+
+        let state = loadState();
+        const container = document.getElementById('checklistContainer');
+        const progressCount = document.getElementById('progressCount');
+        const toastEl = document.getElementById('toast');
+        let toastTimer = null;
+
+        function showToast(msg) {
+          if (!toastEl) return;
+          toastEl.textContent = msg;
+          toastEl.classList.add('show');
+          window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(function () {
+            toastEl.classList.remove('show');
+          }, 2200);
+        }
+
+        function updateProgress() {
+          const doneCount = ITEMS.filter(function (item) {
+            return Boolean(state[item.id] && state[item.id].done);
+          }).length;
+          if (progressCount) {
+            progressCount.textContent = doneCount + ' / ' + ITEMS.length;
+          }
+        }
+
+        function createCheckIconSvg() {
+          const ns = 'http://www.w3.org/2000/svg';
+          const svg = document.createElementNS(ns, 'svg');
+          svg.setAttribute('width', '13');
+          svg.setAttribute('height', '13');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('fill', 'none');
+          svg.setAttribute('stroke', '#06140E');
+          svg.setAttribute('stroke-width', '3.2');
+          svg.setAttribute('stroke-linecap', 'round');
+          svg.setAttribute('stroke-linejoin', 'round');
+          const path = document.createElementNS(ns, 'path');
+          path.setAttribute('d', 'M20 6L9 17l-5-5');
+          svg.appendChild(path);
+          return svg;
+        }
+
+        function renderChecklist() {
+          if (!container) return;
+          container.innerHTML = '';
+
+          ITEMS.forEach(function (item) {
+            const entry = state[item.id] || { done: false, note: '' };
+            const card = document.createElement('article');
+            card.className = 'check-card' + (entry.done ? ' done' : '');
+
+            const header = document.createElement('div');
+            header.className = 'check-header';
+
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = 'check-toggle-btn';
+            toggleBtn.setAttribute('aria-pressed', String(Boolean(entry.done)));
+
+            const box = document.createElement('span');
+            box.className = 'check-box';
+            if (entry.done) {
+              box.appendChild(createCheckIconSvg());
+            }
+
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'check-title';
+            titleSpan.textContent = item.title;
+
+            toggleBtn.appendChild(box);
+            toggleBtn.appendChild(titleSpan);
+
+            const badge = document.createElement('span');
+            badge.className = 'check-state';
+            badge.textContent = entry.done ? '已确认' : '待确认';
+
+            toggleBtn.addEventListener('click', function () {
+              const current = state[item.id] || { done: false, note: '' };
+              state[item.id] = { done: !current.done, note: current.note || '' };
+              saveState(state);
+              renderChecklist();
+            });
+
+            header.appendChild(toggleBtn);
+            header.appendChild(badge);
+
+            const prompt = document.createElement('p');
+            prompt.className = 'check-prompt';
+            prompt.textContent = item.prompt;
+
+            const noteWrap = document.createElement('div');
+            noteWrap.className = 'check-note-wrap';
+
+            const textarea = document.createElement('textarea');
+            textarea.className = 'check-note';
+            textarea.rows = 2;
+            textarea.placeholder = item.placeholder;
+            textarea.value = entry.note || '';
+            textarea.addEventListener('input', function (e) {
+              const current = state[item.id] || { done: false, note: '' };
+              state[item.id] = { done: Boolean(current.done), note: e.target.value };
+              saveState(state);
+            });
+
+            noteWrap.appendChild(textarea);
+
+            card.appendChild(header);
+            card.appendChild(prompt);
+            card.appendChild(noteWrap);
+            container.appendChild(card);
+          });
+
+          updateProgress();
+        }
+
+        const copyBtn = document.getElementById('copySummaryBtn');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', function () {
+            const lines = ['CyberNight 确认摘要'];
+            ITEMS.forEach(function (item) {
+              const entry = state[item.id] || { done: false, note: '' };
+              const mark = entry.done ? '[已确认]' : '[待确认]';
+              const note = (entry.note || '').trim();
+              lines.push(mark + ' ' + item.title + (note ? ' - ' + note : ''));
+            });
+            const text = lines.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard
+                .writeText(text)
+                .then(function () {
+                  showToast('已复制摘要');
+                })
+                .catch(function () {
+                  showToast('复制失败');
+                });
+            } else {
+              showToast('当前浏览器不支持自动复制');
+            }
+          });
+        }
+
+        const resetBtn = document.getElementById('resetChecklistBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            state = Object.assign({}, DEFAULT_STATE);
+            saveState(state);
+            renderChecklist();
+            showToast('清单已重置');
+          });
+        }
+
+        renderChecklist();
+      })();
+    </script>
+  </body>
+</html>
